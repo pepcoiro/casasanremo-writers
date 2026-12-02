@@ -7,101 +7,89 @@
 <style>
 @import url("https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600;700&display=swap");
 :root{color-scheme:dark;--bg:#14213D;--fg:#fff;--muted:#E5E5E5;--line:rgba(229,229,229,.35);--accent:#FCA311}
-*{box-sizing:border-box}html{scrollbar-gutter:stable}
-body{margin:0;padding:36px 24px;background:var(--bg);color:var(--fg);font:400 17px/1.7 "Jost",sans-serif}
-.wrap{width:min(100%,900px);margin:0 auto;padding-bottom:30px;display:grid;grid-template-columns:minmax(270px,340px) minmax(0,1fr);gap:30px;align-items:start}
+*{box-sizing:border-box}html{scrollbar-gutter:stable}body{margin:0;padding:36px 24px;background:var(--bg);color:var(--fg);font:400 17px/1.6 Jost,sans-serif}
+main{width:min(100%,900px);margin:0 auto;padding-bottom:30px}.wrap{width:min(100%,900px);margin:0 auto;display:flex;flex-direction:column;gap:0}
 .panel,.preview{background:transparent;border:0;border-radius:0;padding:0;box-shadow:none}
-h1{font-size:30px;line-height:1.2;font-weight:600;letter-spacing:-.8px;margin:0 0 24px}
-label{display:block;color:var(--muted);font-size:14px;font-weight:500;margin:18px 0 6px}
-input[type=file],select{width:100%;font:inherit;color:var(--fg);background:transparent;border:1px solid var(--line);border-radius:0;padding:9px}
+h1{font-size:30px;line-height:1.2;font-weight:600;letter-spacing:-.8px;margin:0 0 8px}h2{font-size:22px;line-height:1.25;margin:0 0 8px;font-weight:600}
+label{display:block;color:var(--muted);font-size:14px;font-weight:500;margin:14px 0 5px}
+input[type=file],select{width:100%;font:inherit;color:var(--fg);background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:7px 0}
 select option{background:#14213D;color:#fff}input[type=range]{width:100%;accent-color:var(--accent);cursor:pointer}
-.rangeRow{display:grid;grid-template-columns:minmax(0,1fr) 48px;gap:12px;align-items:center}
-.rangeValue{font-size:14px;text-align:right;color:var(--fg);font-variant-numeric:tabular-nums}
-button{width:auto;margin:0;border:1px solid var(--fg);border-radius:0;padding:8px 12px;font:400 15px "Jost",sans-serif;cursor:pointer;background:var(--fg);color:#14213D;transition:opacity .15s}
+.rangeRow{display:grid;grid-template-columns:minmax(0,1fr) 48px;gap:12px;align-items:center}.rangeValue{font-size:14px;text-align:right;color:var(--fg);font-variant-numeric:tabular-nums}
+button{width:auto;margin:0;border:1px solid var(--fg);border-radius:0;padding:8px 12px;font:400 15px Jost,sans-serif;cursor:pointer;background:var(--fg);color:#14213D;transition:opacity .15s}
 button:hover{opacity:.75}button.secondary{background:transparent;color:var(--fg);border-color:var(--line)}button:disabled{opacity:.4;cursor:default}
 .hint,.small,.status{font-size:13px;color:var(--muted);line-height:1.5}.hint{margin-top:8px}.status{min-height:22px;margin-top:12px}
-.preview{background:transparent;padding:0;text-align:center;position:sticky;top:24px}
+.preview{background:transparent;padding:0;text-align:center;position:static}
 canvas{display:block;width:100%;height:auto;margin:auto;box-shadow:0 8px 35px rgba(0,0,0,.35)}
 .bulkBox{margin-top:24px;padding-top:18px;border-top:1px solid var(--line)}.bulkHead{display:flex;justify-content:space-between;align-items:center;font-size:16px}
-.globalControls{display:grid;grid-template-columns:1fr;gap:14px;margin-top:12px}.globalControls label{margin:0 0 4px}.globalField .rangeRow{margin-top:3px}
-.bulkList{margin-top:12px;max-height:330px;overflow:auto;border:1px solid var(--line)}
-.bulkItem{padding:12px;border-bottom:1px solid var(--line);background:transparent}.bulkItem:last-child{border-bottom:0}.bulkItem.active{background:rgba(252,163,17,.08);border-left:2px solid var(--accent)}
-.itemTop{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:10px;align-items:center}.thumb{width:48px;height:64px;object-fit:contain;background:#0b1528;border:1px solid var(--line);cursor:pointer}
-.fileName{font-size:13px;font-weight:500;line-height:1.3;overflow-wrap:anywhere;cursor:pointer}.itemTop button{font-size:12px;padding:5px 8px}
-.itemControls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}.itemControls label{font-size:11px;margin:0 0 4px}.itemControls input{width:100%;font:inherit;color:var(--fg);background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:4px 0}
-.empty{padding:18px;text-align:center;font-size:13px;color:var(--muted)}.small{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
-@media(max-width:820px){body{padding:24px 18px}.wrap{grid-template-columns:1fr;gap:26px}.preview{position:static;grid-row:1}.panel{grid-row:2}}
-@media(max-width:420px){.itemTop{grid-template-columns:42px minmax(0,1fr) auto}.thumb{width:42px;height:56px}.itemControls{gap:6px}}
+.globalControls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:12px}.globalControls label{margin:0 0 4px}
+.bulkList{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px;max-height:none;overflow:visible}
+.bulkItem{padding:10px;border:1px solid transparent;background:transparent;min-width:0;cursor:pointer}.bulkItem.active{background:rgba(252,163,17,.08);border-color:var(--accent)}
+.itemTop{display:grid;grid-template-columns:48px minmax(0,1fr);gap:10px;align-items:center}.thumb{width:48px;height:64px;object-fit:contain;background:#0b1528;border:1px solid var(--line)}
+.fileName{font-size:13px;font-weight:500;line-height:1.3;overflow-wrap:anywhere}
+.itemActions{display:flex;gap:6px;margin-top:9px}.itemActions button{font-size:12px;padding:5px 8px}
+.itemControls{display:grid;gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}.itemControls label{font-size:12px;margin:0 0 3px}
+.empty{padding:18px;text-align:center;font-size:13px;color:var(--muted);border:1px dashed var(--line)}
+.hidden{display:none!important}.site-footer{width:min(100%,760px);margin:24px auto 0;padding-top:12px;border-top:1px solid var(--line);text-align:center;color:var(--muted);font-size:13px}
+body:not(.has-any) .editor,body:not(.has-any) .settings,body:not(.has-any) .bulkBox,body:not(.has-any) #status{display:none!important}
+body.mode-single .bulkBox,body.mode-single #bulkDownload{display:none!important}
+body.mode-bulk #singleControls,body.mode-bulk #download{display:none!important}
+body.mode-bulk #globalBox,body.mode-bulk #bulkFilesBox{display:block}
+body.mode-single #globalBox,body.mode-single #bulkFilesBox{display:none!important}
+@media(max-width:700px){body{padding:24px 18px}.wrap{gap:0}.globalControls{grid-template-columns:1fr 1fr}.bulkList{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:440px){.globalControls{grid-template-columns:1fr}.bulkList{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <section class="panel">
-    <h1>Casa Sanremo — Generatore Writers</h1>
-
-    <label for="cover">Copertina del libro</label>
-    <input id="cover" type="file" accept="image/png,image/jpeg,image/webp">
-
-    <label for="bulkCovers">Generazione bulk</label>
-    <input id="bulkCovers" type="file" accept="image/png,image/jpeg,image/webp" multiple>
-    <div class="hint">Seleziona tutte le copertine insieme. Al termine scaricherai un unico archivio ZIP con tutti i PNG.</div>
-    <div class="bulkBox">
-      <div class="bulkHead"><b>Impostazioni per tutte</b></div>
-      <div class="hint">Imposta scala e posizione comuni, poi applicale a tutte le copertine. Potrai comunque rifinire ogni immagine singolarmente.</div>
+<main>
+<header style="margin:0 0 28px"><div style="font-size:30px;font-weight:600;line-height:1.2">Casa Sanremo <span>Writers</span></div></header>
+<h1>Generatore copertine</h1>
+<p class="hint" style="max-width:680px;margin-bottom:22px">Prepara le copertine per il catalogo Writers. Carica un'immagine singola oppure più copertine per lavorarle insieme.</p>
+<section class="panel">
+  <div class="drop" id="drop" style="border:1px dashed var(--line);padding:24px 16px;text-align:center">
+    <p id="dropText">Scegli da dove iniziare oppure trascina qui una copertina.</p>
+    <div style="display:flex;justify-content:center;gap:9px;flex-wrap:wrap">
+      <button id="chooseSingle" type="button">Apri una copertina</button>
+      <button id="chooseBulk" class="secondary" type="button">Apri più copertine</button>
+    </div>
+    <input id="cover" type="file" accept="image/png,image/jpeg,image/webp" style="display:none">
+    <input id="bulkCovers" type="file" accept="image/png,image/jpeg,image/webp" multiple style="display:none">
+  </div>
+</section>
+<section class="settings" id="singleSettings" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:20px 0">
+  <div><label for="fit">Adattamento alla cornice</label><select id="fit"><option value="cover" selected>Riempi la cornice · ritaglia l'eccedenza</option></select></div>
+  <div><label for="scale">Scala copertina</label><div class="rangeRow"><input id="scale" type="range" min="80" max="140" step="1" value="100"><span id="scaleValue" class="rangeValue">100%</span></div></div>
+  <div><label for="posX">Posizione orizzontale</label><div class="rangeRow"><input id="posX" type="range" min="0" max="100" step="1" value="50"><span id="posXValue" class="rangeValue">50%</span></div></div>
+  <div><label for="posY">Posizione verticale</label><div class="rangeRow"><input id="posY" type="range" min="0" max="100" step="1" value="50"><span id="posYValue" class="rangeValue">50%</span></div></div>
+</section>
+<section class="editor" style="display:grid;grid-template-columns:minmax(0,1.15fr) minmax(250px,.85fr);gap:28px;align-items:start;margin:28px 0">
+  <div class="preview"><canvas id="canvas" width="1200" height="800"></canvas></div>
+  <div class="controls">
+    <div id="singleControls"><h2>Regola copertina</h2><p class="hint">Sposta e ridimensiona l'immagine fino a ottenere il risultato desiderato.</p></div>
+    <div id="globalBox" class="bulkBox">
+      <div class="bulkHead"><b>Regolazione globale</b><span class="hint">Tutte le copertine</span></div>
+      <p class="hint">Questi cursori aggiornano tutte le immagini. Potrai poi perfezionarle singolarmente.</p>
       <div class="globalControls">
-        <div class="globalField"><label for="bulkScale">Scala copertine</label><div class="rangeRow"><input id="bulkScale" type="range" min="20" max="250" step="1" value="100"><span id="bulkScaleValue" class="rangeValue">100%</span></div></div>
-        <div class="globalField"><label for="bulkX">Posizione orizzontale</label><div class="rangeRow"><input id="bulkX" type="range" min="0" max="100" step="1" value="50"><span id="bulkXValue" class="rangeValue">50%</span></div></div>
-        <div class="globalField"><label for="bulkY">Posizione verticale</label><div class="rangeRow"><input id="bulkY" type="range" min="0" max="100" step="1" value="50"><span id="bulkYValue" class="rangeValue">50%</span></div></div>
+        <div><label for="bulkScale">Scala</label><div class="rangeRow"><input id="bulkScale" type="range" min="20" max="250" step="1" value="100"><span id="bulkScaleValue" class="rangeValue">100%</span></div></div>
+        <div><label for="bulkX">Posizione orizzontale</label><div class="rangeRow"><input id="bulkX" type="range" min="0" max="100" step="1" value="50"><span id="bulkXValue" class="rangeValue">50%</span></div></div>
+        <div><label for="bulkY">Posizione verticale</label><div class="rangeRow"><input id="bulkY" type="range" min="0" max="100" step="1" value="50"><span id="bulkYValue" class="rangeValue">50%</span></div></div>
       </div>
-      <div class="hint">I cursori aggiornano tutte le copertine in tempo reale. Puoi poi rifinire ogni immagine singolarmente.</div>
     </div>
-    <div class="bulkBox">
-      <div class="bulkHead"><b>Copertine caricate</b><span id="bulkCount">0</span></div>
-      <div id="bulkList" class="bulkList"><div class="empty">Nessuna copertina selezionata.</div></div>
+    <div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:22px">
+      <button id="download" type="button" disabled>Genera PNG</button>
+      <button id="bulkDownload" class="secondary" type="button" disabled>Scarica tutte (ZIP)</button>
+      <button id="reset" class="secondary" type="button">Ripristina</button>
     </div>
-
-    <label for="fit">Adattamento alla cornice</label>
-    <select id="fit">
-      <option value="cover" selected>Riempi la cornice · ritaglia l'eccedenza</option>
-    </select>
-
-    <label for="scale">Scala copertina</label>
-    <div class="rangeRow">
-      <input id="scale" type="range" min="80" max="140" step="1" value="100">
-      <div id="scaleValue" class="rangeValue">100%</div>
-    </div>
-
-    <label for="posX">Posizione orizzontale</label>
-    <div class="rangeRow">
-      <input id="posX" type="range" min="0" max="100" step="1" value="50">
-      <div id="posXValue" class="rangeValue">50%</div>
-    </div>
-
-    <label for="posY">Posizione verticale</label>
-    <div class="rangeRow">
-      <input id="posY" type="range" min="0" max="100" step="1" value="50">
-      <div id="posYValue" class="rangeValue">50%</div>
-    </div>
-
-    <button id="download" disabled>GENERA PNG</button>
-    <button id="bulkDownload" disabled>SCARICA TUTTE LE IMMAGINI (ZIP)</button>
-    <button id="reset" class="secondary" type="button">RIPRISTINA</button>
-
-    <div class="hint">
-      La grafica finale è 1200×800 px. L'area centrale indica il punto di partenza della copertina, ma non è una maschera: aumentando la scala, la copertina può uscire liberamente dai margini.
-    </div>
-    <div id="status" class="status"></div>
-
-    <div class="small">
-      La copertina mantiene sempre le proprie proporzioni. Al 100% viene dimensionata per partire dall'area centrale; con <b>Scala</b> puoi ingrandirla oltre i margini senza alcun ritaglio automatico. <b>Posizione</b> controlla il punto di ancoraggio dell'immagine.
-    </div>
-  </section>
-
-  <section class="preview">
-    <canvas id="canvas" width="1200" height="800"></canvas>
-  </section>
-</div>
-
+    <div id="status" class="status" aria-live="polite"></div>
+  </div>
+</section>
+<section id="bulkFilesBox" class="bulkBox">
+  <div class="bulkHead"><b>Copertine caricate</b><span id="bulkCount">0</span></div>
+  <p class="hint">Seleziona una copertina per modificarla singolarmente.</p>
+  <div id="bulkList" class="bulkList"><div class="empty">Nessuna copertina selezionata.</div></div>
+</section>
+<p class="small" style="margin-top:26px">Formato finale: 1200 × 800 px. Le immagini mantengono le proprie proporzioni; scala e posizione controllano come la copertina si inserisce nell'area centrale.</p>
+</main>
+<footer class="site-footer"><a href="https://pepcoiro.github.io/website/" target="_blank" rel="noopener noreferrer">@ 2026 Giuseppe Coiro</a></footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script>
 const W = 1200, H = 800;
@@ -110,7 +98,7 @@ const BASE = "data:image/jpeg;base64,/9j/4gxYSUNDX1BST0ZJTEUAAQEAAAxITGlubwIQAAB
 
 const canvas = document.getElementById('canvas');
 const ctx = canvas.getContext('2d');
-const coverInput = document.getElementById('cover');
+const coverInput = document.getElementById('cover');\nlet mode='single';\nfunction syncMode(){document.body.classList.toggle('mode-single',mode==='single');document.body.classList.toggle('mode-bulk',mode==='bulk');document.body.classList.toggle('has-any',hasCover||bulkItems.length>0);}\ndocument.getElementById('chooseSingle').addEventListener('click',()=>coverInput.click());\ndocument.getElementById('chooseBulk').addEventListener('click',()=>bulkCoversInput.click());
 const bulkCoversInput = document.getElementById('bulkCovers');
 const fitInput = document.getElementById('fit');
 const scaleInput = document.getElementById('scale');
@@ -207,23 +195,32 @@ function drawCoverOn(targetCtx, img, st) {
 function safeBaseName(name) { return (name || 'copertina').replace(/\.[^.]+$/, '').replace(/[^a-z0-9àèéìòù_-]+/gi, '-').replace(/^-+|-+$/g, '') || 'copertina'; }
 function canvasBlob() { return new Promise(resolve => canvas.toBlob(resolve, 'image/png')); }
 
-function renderBulkList(){
+function renderBulkList(){\n  syncMode();
   const list=document.getElementById('bulkList'), count=document.getElementById('bulkCount');
   count.textContent=bulkItems.length;
   if(!bulkItems.length){list.innerHTML='<div class="empty">Nessuna copertina selezionata.</div>';return;}
   list.innerHTML='';
   bulkItems.forEach((it,i)=>{
     const row=document.createElement('div'); row.className='bulkItem'+(i===activeBulkIndex?' active':'');
-    row.innerHTML=`<div class="itemTop"><img class="thumb" src="${it.url}"><div class="fileName">${escapeHtml(it.file.name)}</div><button type="button" class="danger">Rimuovi</button></div><div class="itemControls"><div><label>Scala %</label><input data-k="scale" type="number" min="20" max="250" value="${it.settings.scale}"></div><div><label>X %</label><input data-k="x" type="number" min="0" max="100" value="${it.settings.x}"></div><div><label>Y %</label><input data-k="y" type="number" min="0" max="100" value="${it.settings.y}"></div></div>`;
-    row.querySelector('.thumb').onclick=row.querySelector('.fileName').onclick=()=>selectBulk(i);
-    row.querySelector('.danger').onclick=()=>{ URL.revokeObjectURL(it.url); bulkItems.splice(i,1); if(activeBulkIndex===i) activeBulkIndex=-1; else if(activeBulkIndex>i) activeBulkIndex--; if(bulkItems.length && activeBulkIndex<0) selectBulk(0); else renderBulkList(); updateBulkButton(); };
-    row.querySelectorAll('input').forEach(inp=>inp.oninput=()=>{it.settings[inp.dataset.k]=Math.max(Number(inp.min),Math.min(Number(inp.max),Number(inp.value)||0)); inp.value=it.settings[inp.dataset.k]; if(i===activeBulkIndex){applySettings(it.settings); draw(it.img,it.settings);} });
+    row.innerHTML=`<div class="itemTop"><img class="thumb" src="${it.url}"><div class="fileName">${escapeHtml(it.file.name)}</div></div><div class="itemActions"><button type="button" class="selectItem secondary">${i===activeBulkIndex?'In modifica':'Modifica'}</button><button type="button" class="danger secondary">Rimuovi</button></div>`;
+    row.addEventListener('click',e=>{if(!e.target.closest('button'))selectBulk(i)});
+    row.querySelector('.selectItem').onclick=()=>selectBulk(i);
+    row.querySelector('.danger').onclick=()=>{URL.revokeObjectURL(it.url);bulkItems.splice(i,1);if(activeBulkIndex===i)activeBulkIndex=-1;else if(activeBulkIndex>i)activeBulkIndex--;if(bulkItems.length&&activeBulkIndex<0)selectBulk(0);else{renderBulkList();updateBulkButton();}};
+    if(i===activeBulkIndex){
+      const controls=document.createElement('div');controls.className='itemControls';
+      [['scale','Scala',20,250],['x','Posizione orizzontale',0,100],['y','Posizione verticale',0,100]].forEach(([key,label,min,max])=>{
+        const field=document.createElement('div');field.innerHTML=`<label>${label} · <span>${it.settings[key]}%</span></label><input data-k="${key}" type="range" min="${min}" max="${max}" value="${it.settings[key]}">`;
+        const slider=field.querySelector('input');slider.oninput=()=>{it.settings[key]=Number(slider.value);field.querySelector('span').textContent=slider.value+'%';applySettings(it.settings);draw(it.img||coverImg,it.settings);};
+        controls.append(field);
+      });
+      row.append(controls);
+    }
     list.appendChild(row);
   });
 }
 function escapeHtml(v){return v.replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));}
 async function selectBulk(i){
-  activeBulkIndex=i; const it=bulkItems[i]; if(!it) return;
+  activeBulkIndex=i; mode='bulk'; const it=bulkItems[i]; if(!it) return;
   applySettings(it.settings); hasCover=true; coverImg.src=it.url;
   coverImg.onload=()=>draw(); downloadBtn.disabled=false; status.textContent='Modifica: '+it.file.name; renderBulkList();
 }
@@ -259,8 +256,8 @@ function applyGlobalSettings(){
 coverInput.addEventListener('change', () => {
   const file=coverInput.files[0]; hasCover=false; downloadBtn.disabled=true;
   if(coverUrl) URL.revokeObjectURL(coverUrl); coverUrl=null;
-  if(!file){status.textContent='';draw();return;}
-  coverUrl=URL.createObjectURL(file); coverImg.onload=()=>{hasCover=true;downloadBtn.disabled=false;status.textContent='Copertina caricata.';draw();}; coverImg.onerror=()=>{status.textContent='Impossibile leggere la copertina.';draw();}; coverImg.src=coverUrl;
+  if(!file){status.textContent='';draw();syncMode();return;}
+  coverUrl=URL.createObjectURL(file); coverImg.onload=()=>{hasCover=true;downloadBtn.disabled=false;status.textContent='Copertina caricata. Regola l’immagine e genera il PNG.';draw();syncMode();}; coverImg.onerror=()=>{status.textContent='Impossibile leggere la copertina.';draw();}; coverImg.src=coverUrl;
 });
 
 bulkCoversInput.addEventListener('change', () => {
@@ -268,7 +265,7 @@ bulkCoversInput.addEventListener('change', () => {
   bulkItems=Array.from(bulkCoversInput.files||[]).filter(f=>/^image\/(png|jpeg|webp)$/.test(f.type)).map(file=>({file,url:URL.createObjectURL(file),img:null,settings:{scale:100,x:50,y:50}}));
   bulkScaleInput.value=100; bulkXInput.value=50; bulkYInput.value=50; updateGlobalLabels();
   activeBulkIndex=bulkItems.length?0:-1; renderBulkList(); updateBulkButton();
-  if(bulkItems.length) selectBulk(0); else {hasCover=false;downloadBtn.disabled=true;status.textContent='';draw();}
+  if(bulkItems.length) selectBulk(0); else {hasCover=false;downloadBtn.disabled=true;status.textContent='';draw();syncMode();}
 });
 
 [fitInput, scaleInput, posXInput, posYInput].forEach(el => el.addEventListener('input', () => {
