@@ -50,7 +50,7 @@ body.mode-bulk #globalBox,body.mode-bulk #bulkFilesBox{display:block}
 body.mode-single #globalBox,body.mode-single #bulkFilesBox{display:none!important}
 @media(max-width:700px){body{padding:24px 18px}.wrap{gap:0}.globalControls{grid-template-columns:1fr 1fr}.bulkList{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:440px){.globalControls{grid-template-columns:1fr}.bulkList{grid-template-columns:1fr 1fr}}
-</style>
+@media(max-width:700px){.globalControls{grid-template-columns:1fr!important;gap:12px!important}.bulkList{display:flex!important;overflow-x:auto!important;grid-template-columns:none!important}}\n</style>
 </head>
 <body>
 <main>
@@ -108,18 +108,12 @@ body.mode-single #globalBox,body.mode-single #bulkFilesBox{display:none!importan
     <div id="status" class="status" aria-live="polite"></div>
   </div>
 </section>
-<section id="bulkFilesBox" class="bulkBox">
-  <div class="bulkHead"><b>Copertine caricate</b><span id="bulkCount">0</span></div>
-  <p class="hint">Seleziona una copertina per modificarla singolarmente.</p>
-  <div id="bulkList" class="bulkList"><div class="empty">Nessuna copertina selezionata.</div></div>
-</section>
 <p class="small" style="margin-top:26px">Formato finale: 1200 × 800 px. Le immagini mantengono le proprie proporzioni; scala e posizione controllano come la copertina si inserisce nell'area centrale.</p>
 </main>
 <footer class="site-footer"><a href="https://pepcoiro.github.io/website/" target="_blank" rel="noopener noreferrer">@ 2026 Giuseppe Coiro</a></footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script>
 const W = 1200, H = 800;
-const FRAME = { x: 444, y: 179, w: 312, h: 443 };
 const FRAME = { x: 444, y: 179, w: 312, h: 443 };
 
 const canvas = document.getElementById('canvas');
