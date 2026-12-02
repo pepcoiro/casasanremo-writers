@@ -98,7 +98,11 @@ const BASE = "data:image/jpeg;base64,/9j/4gxYSUNDX1BST0ZJTEUAAQEAAAxITGlubwIQAAB
 
 const canvas = document.getElementById('canvas');
 const ctx = canvas.getContext('2d');
-const coverInput = document.getElementById('cover');\nlet mode='single';\nfunction syncMode(){document.body.classList.toggle('mode-single',mode==='single');document.body.classList.toggle('mode-bulk',mode==='bulk');document.body.classList.toggle('has-any',hasCover||bulkItems.length>0);}\ndocument.getElementById('chooseSingle').addEventListener('click',()=>coverInput.click());\ndocument.getElementById('chooseBulk').addEventListener('click',()=>bulkCoversInput.click());
+const coverInput = document.getElementById('cover');
+let mode='single';
+function syncMode(){document.body.classList.toggle('mode-single',mode==='single');document.body.classList.toggle('mode-bulk',mode==='bulk');document.body.classList.toggle('has-any',hasCover||bulkItems.length>0);}
+document.getElementById('chooseSingle').addEventListener('click',()=>coverInput.click());
+document.getElementById('chooseBulk').addEventListener('click',()=>bulkCoversInput.click());
 const bulkCoversInput = document.getElementById('bulkCovers');
 const fitInput = document.getElementById('fit');
 const scaleInput = document.getElementById('scale');
@@ -129,6 +133,7 @@ let busy = false;
 baseImg.onload = draw;
 baseImg.src = BASE;
 updateGlobalLabels();
+syncMode();
 
 function updateLabels() {
   scaleValue.textContent = scaleInput.value + '%';
@@ -195,7 +200,8 @@ function drawCoverOn(targetCtx, img, st) {
 function safeBaseName(name) { return (name || 'copertina').replace(/\.[^.]+$/, '').replace(/[^a-z0-9àèéìòù_-]+/gi, '-').replace(/^-+|-+$/g, '') || 'copertina'; }
 function canvasBlob() { return new Promise(resolve => canvas.toBlob(resolve, 'image/png')); }
 
-function renderBulkList(){\n  syncMode();
+function renderBulkList(){
+  syncMode();
   const list=document.getElementById('bulkList'), count=document.getElementById('bulkCount');
   count.textContent=bulkItems.length;
   if(!bulkItems.length){list.innerHTML='<div class="empty">Nessuna copertina selezionata.</div>';return;}
@@ -254,6 +260,7 @@ function applyGlobalSettings(){
 [bulkScaleInput,bulkXInput,bulkYInput].forEach(input=>input.addEventListener('input',applyGlobalSettings));
 
 coverInput.addEventListener('change', () => {
+  mode='single'; activeBulkIndex=-1; bulkItems.forEach(it=>URL.revokeObjectURL(it.url)); bulkItems=[]; renderBulkList(); updateBulkButton();
   const file=coverInput.files[0]; hasCover=false; downloadBtn.disabled=true;
   if(coverUrl) URL.revokeObjectURL(coverUrl); coverUrl=null;
   if(!file){status.textContent='';draw();syncMode();return;}
@@ -261,6 +268,7 @@ coverInput.addEventListener('change', () => {
 });
 
 bulkCoversInput.addEventListener('change', () => {
+  mode='bulk'; hasCover=false;
   bulkItems.forEach(it=>URL.revokeObjectURL(it.url));
   bulkItems=Array.from(bulkCoversInput.files||[]).filter(f=>/^image\/(png|jpeg|webp)$/.test(f.type)).map(file=>({file,url:URL.createObjectURL(file),img:null,settings:{scale:100,x:50,y:50}}));
   bulkScaleInput.value=100; bulkXInput.value=50; bulkYInput.value=50; updateGlobalLabels();
