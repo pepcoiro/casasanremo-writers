@@ -24,7 +24,7 @@ canvas{display:block;width:100%;height:auto;margin:auto;box-shadow:0 8px 35px rg
 .globalControls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:12px}.globalControls label{margin:0 0 4px}
 .editor{display:flex;flex-direction:column;gap:18px;margin:24px 0}
 .bulkList{display:flex;gap:9px;overflow-x:auto;overflow-y:hidden;padding:4px 2px 12px;scroll-snap-type:x proximity}
-.bulkItem{flex:0 0 92px;width:92px;padding:6px;border:1px solid transparent;background:transparent;cursor:pointer;scroll-snap-align:start}
+ .bulkItem{position:relative;flex:0 0 92px;width:92px;padding:6px;border:1px solid transparent;background:transparent;scroll-snap-align:start;color:var(--fg)}.thumbSelect{display:block;width:100%;padding:0;border:0;background:transparent;color:var(--fg);text-align:left}.removeThumb{position:absolute;top:3px;right:3px;width:22px;height:22px;padding:0;border:1px solid var(--line);background:#14213D;color:#fff;font-size:16px;line-height:1}
 .bulkItem.active{background:rgba(252,163,17,.1);border-color:var(--accent)}
 .thumb{width:100%;height:104px;object-fit:contain;display:block;background:#0b1528;border:1px solid var(--line)}
 .fileName{font-size:11px;font-weight:500;line-height:1.25;overflow-wrap:anywhere;margin-top:6px;max-height:2.5em;overflow:hidden}
@@ -230,10 +230,15 @@ function renderBulkList(){
   if(!bulkItems.length){list.innerHTML='<div class="empty">Nessuna copertina selezionata.</div>';return;}
   list.innerHTML='';
   bulkItems.forEach((it,i)=>{
-    const row=document.createElement('button');row.type='button';row.className='bulkItem'+(i===activeBulkIndex?' active':'');
-    row.setAttribute('aria-label','Seleziona '+it.file.name);
-    row.innerHTML=`<img class="thumb" src="${it.url}" alt=""><div class="fileName">${escapeHtml(it.file.name)}</div>`;
-    row.onclick=()=>selectBulk(i);
+    const row=document.createElement('div');row.className='bulkItem'+(i===activeBulkIndex?' active':'');
+    row.innerHTML=`<button type="button" class="thumbSelect" aria-label="Seleziona ${escapeHtml(it.file.name)}"><img class="thumb" src="${it.url}" alt=""><div class="fileName">${escapeHtml(it.file.name)}</div></button><button type="button" class="removeThumb" aria-label="Rimuovi ${escapeHtml(it.file.name)}" title="Rimuovi">×</button>`;
+    row.querySelector('.thumbSelect').onclick=()=>selectBulk(i);
+    row.querySelector('.removeThumb').onclick=()=>{
+      URL.revokeObjectURL(it.url);bulkItems.splice(i,1);
+      if(activeBulkIndex===i)activeBulkIndex=-1;else if(activeBulkIndex>i)activeBulkIndex--;
+      if(bulkItems.length){if(activeBulkIndex<0)selectBulk(0);else{renderBulkList();updateBulkButton();}}
+      else{hasCover=false;downloadBtn.disabled=true;activeBulkIndex=-1;renderBulkList();updateBulkButton();draw();}
+    };
     list.appendChild(row);
   });
 }
