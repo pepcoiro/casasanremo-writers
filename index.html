@@ -75,12 +75,7 @@ body.mode-single #globalBox,body.mode-single #bulkFilesBox{display:none!importan
     <input id="bulkCovers" type="file" accept="image/png,image/jpeg,image/webp" multiple style="display:none">
   </div>
 </section>
-<section class="settings" id="singleSettings" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:20px 0">
-  <div><label for="fit">Adattamento alla cornice</label><select id="fit"><option value="cover" selected>Riempi la cornice · ritaglia l'eccedenza</option></select></div>
-  <div><label for="scale">Scala copertina</label><div class="rangeRow"><input id="scale" type="range" min="80" max="140" step="1" value="100"><span id="scaleValue" class="rangeValue">100%</span></div></div>
-  <div><label for="posX">Posizione orizzontale</label><div class="rangeRow"><input id="posX" type="range" min="0" max="100" step="1" value="50"><span id="posXValue" class="rangeValue">50%</span></div></div>
-  <div><label for="posY">Posizione verticale</label><div class="rangeRow"><input id="posY" type="range" min="0" max="100" step="1" value="50"><span id="posYValue" class="rangeValue">50%</span></div></div>
-</section>
+
 <section class="editor">
   <div id="bulkFilesBox" class="bulkBox">
     <div class="bulkHead"><b>Seleziona copertina</b><span id="bulkCount">0</span></div>
@@ -88,7 +83,7 @@ body.mode-single #globalBox,body.mode-single #bulkFilesBox{display:none!importan
   </div>
   <div class="preview"><canvas id="canvas" width="1200" height="800"></canvas></div>
   <div class="controls">
-    <div id="singleControls"><h2>Regolazione copertina selezionata</h2><p class="hint">Questi cursori modificano soltanto la copertina attualmente selezionata.</p></div>
+    <div id="singleControls"><select id="fit" hidden><option value="cover" selected>cover</option></select><h2>Regolazione copertina selezionata</h2><p class="hint">Questi cursori modificano soltanto la copertina attualmente selezionata.</p></div>
     <div id="globalBox" class="bulkBox">
       <div class="bulkHead"><b>Regolazione globale</b><span class="hint">Tutte le copertine</span></div>
       <div class="globalControls">
