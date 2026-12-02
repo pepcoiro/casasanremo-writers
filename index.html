@@ -17,6 +17,7 @@ input[type=file], select { padding:10px; border:1px solid #cbd3db; border-radius
 .rangeValue { font-size:12px; text-align:right; color:#52606d; }
 button { width:100%; margin-top:20px; border:0; border-radius:8px; padding:13px; font-weight:700; cursor:pointer; background:#087fbd; color:#fff; font-size:15px; }
 button.secondary { background:#e9edf1; color:#17202a; margin-top:9px; }
+.globalControls { margin-top:10px; }
 button:disabled { opacity:.45; cursor:not-allowed; }
 .hint { font-size:12px; color:#68737e; line-height:1.45; margin-top:10px; }
 .preview { background:#dfe4e8; border-radius:14px; padding:18px; text-align:center; }
@@ -39,7 +40,17 @@ button:disabled { opacity:.45; cursor:not-allowed; }
 
     <label for="bulkCovers">Generazione bulk</label>
     <input id="bulkCovers" type="file" accept="image/png,image/jpeg,image/webp" multiple>
-    <div class="hint">Seleziona tutte le copertine insieme. Ogni copertina viene generata come PNG e scaricata singolarmente.</div>
+    <div class="hint">Seleziona tutte le copertine insieme. Al termine scaricherai un unico archivio ZIP con tutti i PNG.</div>
+    <div class="bulkBox">
+      <div class="bulkHead"><b>Impostazioni per tutte</b></div>
+      <div class="hint">Imposta scala e posizione comuni, poi applicale a tutte le copertine. Potrai comunque rifinire ogni immagine singolarmente.</div>
+      <div class="itemControls globalControls">
+        <div><label>Scala %</label><input id="bulkScale" type="number" min="20" max="250" value="100"></div>
+        <div><label>Posizione X %</label><input id="bulkX" type="number" min="0" max="100" value="50"></div>
+        <div><label>Posizione Y %</label><input id="bulkY" type="number" min="0" max="100" value="50"></div>
+      </div>
+      <button id="applyBulkSettings" type="button" class="secondary">APPLICA A TUTTE LE COPERTINE</button>
+    </div>
     <div class="bulkBox">
       <div class="bulkHead"><b>Copertine caricate</b><span id="bulkCount">0</span></div>
       <div id="bulkList" class="bulkList"><div class="empty">Nessuna copertina selezionata.</div></div>
@@ -69,7 +80,7 @@ button:disabled { opacity:.45; cursor:not-allowed; }
     </div>
 
     <button id="download" disabled>GENERA PNG</button>
-    <button id="bulkDownload" disabled>SCARICA TUTTE LE IMMAGINI</button>
+    <button id="bulkDownload" disabled>SCARICA TUTTE LE IMMAGINI (ZIP)</button>
     <button id="reset" class="secondary" type="button">RIPRISTINA</button>
 
     <div class="hint">
@@ -87,6 +98,7 @@ button:disabled { opacity:.45; cursor:not-allowed; }
   </section>
 </div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script>
 const W = 1200, H = 800;
 const FRAME = { x: 444, y: 179, w: 312, h: 443 };
@@ -106,6 +118,10 @@ const posYValue = document.getElementById('posYValue');
 const downloadBtn = document.getElementById('download');
 const bulkDownloadBtn = document.getElementById('bulkDownload');
 const resetBtn = document.getElementById('reset');
+const bulkScaleInput = document.getElementById('bulkScale');
+const bulkXInput = document.getElementById('bulkX');
+const bulkYInput = document.getElementById('bulkY');
+const applyBulkSettingsBtn = document.getElementById('applyBulkSettings');
 const status = document.getElementById('status');
 
 const baseImg = new Image();
@@ -204,7 +220,24 @@ async function selectBulk(i){
   applySettings(it.settings); hasCover=true; coverImg.src=it.url;
   coverImg.onload=()=>draw(); downloadBtn.disabled=false; status.textContent='Modifica: '+it.file.name; renderBulkList();
 }
-function updateBulkButton(){ bulkDownloadBtn.disabled=bulkItems.length===0 || busy; }
+function updateBulkButton(){ bulkDownloadBtn.disabled=bulkItems.length===0 || busy; applyBulkSettingsBtn.disabled=bulkItems.length===0 || busy; }
+
+function getGlobalSettings(){
+  const clamp=(value,min,max)=>Math.max(min,Math.min(max,Number(value)||0));
+  return {
+    scale:clamp(bulkScaleInput.value,20,250),
+    x:clamp(bulkXInput.value,0,100),
+    y:clamp(bulkYInput.value,0,100)
+  };
+}
+applyBulkSettingsBtn.addEventListener('click',()=>{
+  if(!bulkItems.length) return;
+  const settings=getGlobalSettings();
+  bulkItems.forEach(item=>item.settings={...settings});
+  if(activeBulkIndex>=0) selectBulk(activeBulkIndex);
+  renderBulkList();
+  status.textContent='Impostazioni applicate a tutte le '+bulkItems.length+' copertine.';
+});
 
 coverInput.addEventListener('change', () => {
   const file=coverInput.files[0]; hasCover=false; downloadBtn.disabled=true;
@@ -216,6 +249,7 @@ coverInput.addEventListener('change', () => {
 bulkCoversInput.addEventListener('change', () => {
   bulkItems.forEach(it=>URL.revokeObjectURL(it.url));
   bulkItems=Array.from(bulkCoversInput.files||[]).filter(f=>/^image\/(png|jpeg|webp)$/.test(f.type)).map(file=>({file,url:URL.createObjectURL(file),img:null,settings:{scale:100,x:50,y:50}}));
+  bulkScaleInput.value=100; bulkXInput.value=50; bulkYInput.value=50;
   activeBulkIndex=bulkItems.length?0:-1; renderBulkList(); updateBulkButton();
   if(bulkItems.length) selectBulk(0); else {hasCover=false;downloadBtn.disabled=true;status.textContent='';draw();}
 });
@@ -253,7 +287,7 @@ downloadBtn.addEventListener('click', async () => {
   status.textContent = 'PNG generato.';
 });
 
-async function downloadOnePNG(item, index){
+async function renderItemBlob(item){
   const img = await loadImage(item.url);
   const canvasOut = document.createElement('canvas');
   canvasOut.width = W; canvasOut.height = H;
@@ -261,38 +295,51 @@ async function downloadOnePNG(item, index){
   c.drawImage(baseImg, 0, 0, W, H);
   drawCoverOn(c, img, item.settings);
   const blob = await new Promise(resolve => canvasOut.toBlob(resolve, 'image/png'));
-  if(!blob) throw new Error('Impossibile creare il PNG.');
-  const safe = item.file.name.replace(/\.[^.]+$/, '').replace(/[^a-z0-9_-]+/gi,'_').replace(/^_+|_+$/g,'') || `writers-${index+1}`;
-  const a = document.createElement('a');
-  const url = URL.createObjectURL(blob);
-  a.href = url;
-  a.download = `writers-${safe}.png`;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 2000);
+  if(!blob) throw new Error('Impossibile creare il PNG per '+item.file.name);
+  return blob;
 }
-
+function uniqueZipName(name, used){
+  const base=safeBaseName(name);
+  let candidate='writers-'+base+'.png', n=2;
+  while(used.has(candidate.toLowerCase())) candidate='writers-'+base+'-'+n+++'.png';
+  used.add(candidate.toLowerCase());
+  return candidate;
+}
 bulkDownloadBtn.addEventListener('click', async () => {
   if(!bulkItems.length || busy) return;
+  if(typeof JSZip==='undefined'){
+    status.textContent='Libreria ZIP non disponibile. Ricarica la pagina e riprova.';
+    return;
+  }
   busy = true;
   updateBulkButton();
-  bulkDownloadBtn.textContent = 'GENERAZIONE E DOWNLOAD...';
+  bulkDownloadBtn.textContent = 'CREAZIONE ARCHIVIO ZIP...';
   try{
     if(!baseImg.complete) await new Promise((resolve,reject)=>{baseImg.onload=resolve;baseImg.onerror=reject;});
+    const zip = new JSZip();
+    const usedNames = new Set();
     for(let i=0;i<bulkItems.length;i++){
-      status.textContent = `Genero ${i+1} di ${bulkItems.length}...`;
-      await downloadOnePNG(bulkItems[i], i);
-      // Piccola pausa per permettere a Chrome di registrare ogni download.
-      if(i < bulkItems.length-1) await new Promise(r=>setTimeout(r,450));
+      status.textContent = `Genero ${i+1} di ${bulkItems.length}: ${bulkItems[i].file.name}`;
+      const blob = await renderItemBlob(bulkItems[i]);
+      zip.file(uniqueZipName(bulkItems[i].file.name,usedNames),blob);
     }
-    status.textContent = `Completato: ${bulkItems.length} PNG scaricati singolarmente.`;
+    status.textContent='Creo l’archivio ZIP...';
+    const zipBlob=await zip.generateAsync({type:'blob'},metadata=>{
+      status.textContent='Compressione archivio: '+Math.round(metadata.percent)+'%';
+    });
+    const url=URL.createObjectURL(zipBlob);
+    const a=document.createElement('a');
+    a.href=url;
+    a.download='casa-sanremo-writers-immagini.zip';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),5000);
+    status.textContent='Completato: '+bulkItems.length+' PNG inseriti in un unico archivio ZIP.';
   }catch(err){
     console.error(err);
-    status.textContent = 'Errore durante il download: ' + (err.message || err);
+    status.textContent='Errore durante la creazione dello ZIP: '+(err.message||err);
   }finally{
     busy=false;
-    bulkDownloadBtn.textContent='SCARICA TUTTE LE IMMAGINI';
+    bulkDownloadBtn.textContent='SCARICA TUTTE LE IMMAGINI (ZIP)';
     updateBulkButton();
   }
 });
